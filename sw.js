@@ -1,9 +1,10 @@
-const cache = "v-kletku-002";
+const cache = "v-kletku-003";
 const files = [
   "./",
   "./index.html",
   "./paper.css",
   "./diary.js",
+  "./water.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
@@ -40,6 +41,7 @@ self.addEventListener("fetch", (e) => {
   )
     return;
   url.search = "";
+  url.hash = "";
   if (!files.includes(url.href)) return;
   e.respondWith(
     caches
@@ -47,3 +49,4 @@ self.addEventListener("fetch", (e) => {
       .then(async (c) => (await c.match(url.href)) || fetch(e.request)),
   );
 });
+

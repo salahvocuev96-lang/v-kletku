@@ -47,7 +47,10 @@
         </symbol>
       </defs>
     </svg>
-    <main>
+    <main id="diaryPage">
+      <div class="diaryTabs">
+        <button id="openWater" class="waterNav" type="button">Вода</button>
+      </div>
       <header>
         <h1>
           <span id="month"></span> <span id="year"></span
@@ -106,6 +109,53 @@
         <p id="sleepEmpty">Записей пока нет</p>
         <ul id="sleepHistory"></ul>
       </section>
+    </main>
+    <main id="waterPage" hidden>
+      <header class="waterHeader">
+        <h1>Вода</h1>
+        <button id="backDiary" class="waterNav" type="button">‹ Дневник</button>
+      </header>
+      <section class="waterCard">
+        <p class="waterDate" id="waterDate"></p>
+        <div class="glass" aria-hidden="true">
+          <div class="liquid" id="liquid"></div>
+          <div class="glassScale"></div>
+        </div>
+        <p class="waterAmount" id="waterAmount" aria-live="polite"></p>
+        <p class="waterStatus" id="waterStatus"></p>
+        <button class="action" id="addGlass" type="button">+ 200 мл</button>
+        <form class="waterForm" id="waterAdd">
+          <label
+            >Свой объём, мл<input
+              name="volume"
+              type="number"
+              min="1"
+              max="20000"
+              required
+              inputmode="numeric"
+              placeholder="Например, 350"
+          /></label>
+          <button type="submit">Добавить</button>
+        </form>
+      </section>
+      <form class="waterForm waterGoal" id="waterGoal">
+        <label
+          >Дневная цель, мл<input
+            name="goal"
+            type="number"
+            min="1"
+            max="20000"
+            required
+            inputmode="numeric"
+            placeholder="Задайте цель"
+        /></label>
+        <button type="submit">Сохранить</button>
+      </form>
+      <div class="waterHistory">
+        <h2>Сегодня</h2>
+        <ul id="waterHistory"></ul>
+      </div>
+      <p role="alert" id="waterError" class="no"></p>
     </main>
     <dialog id="markSheet" aria-labelledby="markTitle">
       <div class="row">
@@ -176,5 +226,6 @@
       </form>
     </dialog>
     <script src="./diary.js"></script>
+    <script src="./water.js"></script>
   </body>
 </html>

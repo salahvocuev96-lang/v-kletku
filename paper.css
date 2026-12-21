@@ -526,3 +526,127 @@ form .action {
   padding: 0 4px;
   font-size: 13px;
 }
+
+.diaryTabs {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.waterNav {
+  padding: 0 12px;
+  border: 1px solid #bdcbe2;
+  border-radius: 12px;
+  color: #24559a;
+  background: #edf3ff;
+  font-weight: 650;
+}
+.waterCard {
+  text-align: center;
+  background: #f0f5ff;
+  border: 1px solid #d5e0f3;
+  border-radius: 22px;
+  padding: 14px;
+}
+.waterDate,
+.waterStatus {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 8px 0 15px;
+}
+.glass {
+  width: 112px;
+  height: 145px;
+  margin: 12px auto 16px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #7092c4;
+  border-radius: 9px 9px 24px 24px;
+  background: linear-gradient(100deg, #d9e8ff, #f9fcff 29%, #d7e8ff);
+  box-shadow: 0 9px 18px #3a619727;
+}
+.liquid {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--level, 0%);
+  background: linear-gradient(#65ccf7, #347fdb);
+  transition: height 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.liquid::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto -14px;
+  width: 135px;
+  height: 9px;
+  border-radius: 48%;
+  background: #a2e3ff;
+  animation: surface 2.4s ease-in-out infinite alternate;
+}
+.glassScale {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 11%,
+    #fff5 15%,
+    transparent 23%
+  );
+  pointer-events: none;
+}
+@keyframes surface {
+  to {
+    transform: translateX(16px) scaleY(0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid {
+    transition: none;
+  }
+  .liquid::before {
+    animation: none;
+  }
+}
+.waterAmount {
+  font-size: 22px;
+  font-weight: 750;
+  margin: 0;
+}
+#addGlass {
+  width: 100%;
+}
+.waterForm {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  text-align: left;
+}
+.waterForm label {
+  flex: 1;
+  min-width: 0;
+}
+.waterForm button,
+.waterHistory button {
+  padding: 0 10px;
+  color: var(--pen);
+  border-radius: 8px;
+}
+.waterForm button {
+  background: #e2ebfb;
+  min-height: 48px;
+}
+.waterGoal {
+  margin-bottom: 20px;
+}
+.waterHistory ul {
+  padding: 0;
+  list-style: none;
+}
+.waterHistory li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  min-height: 42px;
+}
+.waterHistory button {
+  color: #b14246;
+}
