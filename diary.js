@@ -32,9 +32,28 @@ const symbols = ["", "check", "cross", "rest"],
   names = ["Нет отметки", "Готово", "Пропуск", "Отдых"];
 function load(m) {
   try {
-    return (
-      JSON.parse(localStorage.getItem(prefix + m)) || { rows: [], sleep: {} }
-    );
+    const current = JSON.parse(localStorage.getItem(prefix + m)) || {
+      rows: [],
+      sleep: {},
+    };
+    if (current.rows.length || current.tasksSaved) return current;
+
+    const earlierMonths = Object.keys(localStorage)
+      .filter((key) => key.startsWith(prefix) && key.slice(prefix.length) < m)
+      .sort()
+      .reverse();
+    for (const key of earlierMonths) {
+      const previous = JSON.parse(localStorage.getItem(key));
+      if (previous?.rows.length || previous?.tasksSaved) {
+        current.rows = previous.rows.map(({ id, name }) => ({
+          id,
+          name,
+          marks: {},
+        }));
+        break;
+      }
+    }
+    return current;
   } catch {
     $("warn").hidden = false;
     return { rows: [], sleep: {} };
@@ -117,15 +136,28 @@ function renderGrid(move = false) {
         b.innerHTML = v ? '<svg><use href="#' + symbols[v] + '"/></svg>' : "";
       };
       b.onclick = () => {
-        row.marks[d] = ((row.marks[d] || 0) + 1) % 4;
-        save();
-        paint();
+        $("markTitle").textContent = row.name;
+        $("markDate").textContent = full(d);
+        for (const option of $("markOptions").querySelectorAll("[data-mark]")) {
+          option.setAttribute(
+            "aria-pressed",
+            String(+option.dataset.mark === (row.marks[d] || 0)),
+          );
+          option.onclick = () => {
+            const value = +option.dataset.mark;
+            if (value) row.marks[d] = value;
+            else delete row.marks[d];
+            save();
+            paint();
+            $("markSheet").close();
+          };
+        }
+        $("markSheet").showModal();
       };
       td.append(b);
       paint();
     }
   }
-  $("copy").hidden = !!book.rows.length || !load(other(-1)).rows.length;
   alignDays(move, offset);
   box.scrollTop = move ? 0 : top;
 }
@@ -139,11 +171,7 @@ function alignDays(center = false, offset = $("gridBox").scrollLeft) {
   box.scrollLeft = center ? Math.max(0, focusDay - visible) * width : offset;
 }
 const fresh = (name) => ({ id: crypto.randomUUID(), name, marks: {} });
-$("copy").onclick = () => {
-  book.rows = load(other(-1)).rows.map((r) => fresh(r.name));
-  save();
-  renderGrid();
-};
+$("closeMark").onclick = () => $("markSheet").close();
 $("prev").onclick = () => openMonth(other(-1));
 $("next").onclick = () => openMonth(other(1));
 $("today").onclick = () => {
@@ -194,6 +222,7 @@ $("remove").onclick = () => {
   )
     return;
   if (edit === "task") {
+    book.tasksSaved = true;
     book.rows = book.rows.filter((r) => r.id !== rowId);
     renderGrid();
   } else {
@@ -214,6 +243,7 @@ $("form").onsubmit = (e) => {
     const row = book.rows.find((r) => r.id === rowId);
     if (row) row.name = name;
     else book.rows.push(fresh(name));
+    book.tasksSaved = true;
     save();
     renderGrid();
     if (!row) $("gridBox").scrollTop = $("gridBox").scrollHeight;
@@ -342,7 +372,39 @@ function draw() {
     "<b>" +
     (v == null ? "Нет записи" : clock(v)) +
     "</b>";
-  $("record").textContent = v == null ? "Записать сон" : "Изменить";
+  $("record").textContent = "Записать сон";
+  renderSleepHistory();
+}
+function renderSleepHistory() {
+  const list = $("sleepHistory");
+  list.replaceChildren();
+  $("sleepEmpty").hidden = Object.keys(book.sleep).length > 0;
+  for (const day of Object.keys(book.sleep)
+    .map(Number)
+    .sort((a, b) => b - a)) {
+    const item = document.createElement("li");
+    const summary = document.createElement("div");
+    const duration = document.createElement("strong");
+    duration.textContent = clock(book.sleep[day]);
+    summary.append(full(day), duration);
+    const change = document.createElement("button");
+    change.textContent = "Изменить";
+    change.onclick = () => {
+      focusDay = day;
+      night();
+    };
+    const remove = document.createElement("button");
+    remove.className = "no";
+    remove.textContent = "Удалить";
+    remove.onclick = () => {
+      if (!confirm("Удалить запись сна за " + full(day) + "?")) return;
+      delete book.sleep[day];
+      save();
+      draw();
+    };
+    item.append(summary, change, remove);
+    list.append(item);
+  }
 }
 let startX = null,
   dragged = false;
@@ -365,7 +427,6 @@ $("graph").onpointerup = (e) => {
   startX = null;
   focusDay = sc(e.clientX);
   draw();
-  if (!dragged) night();
 };
 window.addEventListener("resize", () => {
   alignDays();

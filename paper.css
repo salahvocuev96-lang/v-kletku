@@ -283,11 +283,6 @@ td button svg {
 #add {
   width: 100%;
 }
-#copy {
-  color: var(--pen);
-  font-size: 13px;
-  width: 100%;
-}
 .binding {
   height: 28px;
   position: relative;
@@ -475,4 +470,59 @@ form .action {
     min-width: 124px;
     padding: 0 11px;
   }
+}
+#markTitle {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#closeMark {
+  min-width: 42px;
+}
+#markOptions {
+  display: grid;
+  gap: 8px;
+}
+#markOptions button {
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#markOptions .off {
+  color: #647083;
+}
+#markOptions [aria-pressed="true"] {
+  border-color: var(--pen);
+  background: #e6edf9;
+}
+.sleep h3 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+}
+#sleepEmpty {
+  color: var(--soft);
+  font-size: 13px;
+}
+#sleepHistory {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#sleepHistory li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+}
+#sleepHistory li div {
+  flex: 1;
+  font-size: 13px;
+}
+#sleepHistory strong {
+  display: block;
+  font-size: 16px;
+}
+#sleepHistory button {
+  padding: 0 4px;
+  font-size: 13px;
 }

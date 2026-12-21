@@ -78,11 +78,12 @@
             ><svg class="off"><use href="#rest" /></svg>Отдых</span
           >
         </div>
-        <p class="hint" id="hint">Нажмите на клетку для отметки · Листайте дни вбок</p>
+        <p class="hint" id="hint">
+          Нажмите на клетку для отметки · Листайте дни вбок
+        </p>
         <button class="action" id="add">
           <svg><use href="#plus" /></svg>Добавить задачу
         </button>
-        <button id="copy" hidden>Перенести названия из прошлого месяца</button>
       </section>
       <div class="binding" aria-hidden="true"></div>
       <section class="sleep">
@@ -101,8 +102,32 @@
           <div id="night"></div>
           <button id="record" class="action">Записать сон</button>
         </div>
+        <h3>История сна за месяц</h3>
+        <p id="sleepEmpty">Записей пока нет</p>
+        <ul id="sleepHistory"></ul>
       </section>
     </main>
+    <dialog id="markSheet" aria-labelledby="markTitle">
+      <div class="row">
+        <h2 id="markTitle"></h2>
+        <button id="closeMark" aria-label="Закрыть">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </div>
+      <p id="markDate"></p>
+      <div id="markOptions">
+        <button class="yes" data-mark="1">
+          <svg><use href="#check" /></svg>Готово
+        </button>
+        <button class="no" data-mark="2">
+          <svg><use href="#cross" /></svg>Пропуск
+        </button>
+        <button class="off" data-mark="3">
+          <svg><use href="#rest" /></svg>Отдых
+        </button>
+        <button data-mark="0">Снять отметку</button>
+      </div>
+    </dialog>
     <dialog id="sheet">
       <form id="form">
         <div class="row">
