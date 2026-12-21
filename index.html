@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fcfbf6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="В клетку" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="stylesheet" href="./paper.css" />
+    <title>В клетку</title>
+  </head>
+  <body>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <symbol id="plus" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24">
+          <path d="m3 12 6 8Q15 9 22 4" />
+        </symbol>
+        <symbol id="cross" viewBox="0 0 24 24">
+          <path d="M5 4q6 8 15 16M19 4Q13 11 5 20" />
+        </symbol>
+        <symbol id="left" viewBox="0 0 24 24">
+          <path d="m15 6-6 6 6 6" />
+        </symbol>
+        <symbol id="rest" viewBox="0 0 24 24">
+          <rect
+            x="4"
+            y="4"
+            width="16"
+            height="16"
+            rx="3"
+            fill="currentColor"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 28 28">
+          <path d="M12 3a11 11 0 1 0 13 13A10 10 0 0 1 12 3Z" />
+          <path d="M20 2v7m-3.5-3.5h7m1 4v3M23 11h3" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <header>
+        <h1>
+          <span id="month"></span> <span id="year"></span
+          ><svg viewBox="0 0 205 10" preserveAspectRatio="none">
+            <path d="M3 8Q78 -1 201 5 M22 9Q121 2 173 7" />
+          </svg>
+        </h1>
+        <nav>
+          <button id="prev" aria-label="Предыдущий месяц">
+            <svg><use href="#left" /></svg></button
+          ><button id="today">Сегодня</button
+          ><button id="next" aria-label="Следующий месяц">
+            <svg style="transform: rotate(180deg)"><use href="#left" /></svg>
+          </button>
+        </nav>
+      </header>
+      <div id="warn" role="alert" hidden>
+        Хранилище недоступно. Записи не сохраняются.
+      </div>
+      <section aria-label="Таблица за месяц">
+        <div class="gridBox" id="gridBox"><table id="grid"></table></div>
+        <div class="legend">
+          <span
+            ><svg class="yes"><use href="#check" /></svg>Готово</span
+          ><span
+            ><svg class="no"><use href="#cross" /></svg>Пропуск</span
+          ><span
+            ><svg class="off"><use href="#rest" /></svg>Отдых</span
+          >
+        </div>
+        <p class="hint" id="hint">Нажмите на клетку для отметки · Листайте дни вбок</p>
+        <button class="action" id="add">
+          <svg><use href="#plus" /></svg>Добавить задачу
+        </button>
+        <button id="copy" hidden>Перенести названия из прошлого месяца</button>
+      </section>
+      <div class="binding" aria-hidden="true"></div>
+      <section class="sleep">
+        <div class="row">
+          <h2>
+            <svg><use href="#moon" /></svg>Сон
+          </h2>
+          <div id="average"></div>
+        </div>
+        <div
+          class="graph"
+          id="graph"
+          aria-label="Продолжительность сна по дням"
+        ></div>
+        <div class="row foot">
+          <div id="night"></div>
+          <button id="record" class="action">Записать сон</button>
+        </div>
+      </section>
+    </main>
+    <dialog id="sheet">
+      <form id="form">
+        <div class="row">
+          <h2 id="title"></h2>
+          <button id="close" type="button" aria-label="Закрыть">
+            <svg><use href="#cross" /></svg>
+          </button>
+        </div>
+        <div id="taskFields">
+          <label
+            >Название<input
+              id="name"
+              maxlength="80"
+              autocomplete="off"
+              placeholder="Например, прогулка"
+          /></label>
+        </div>
+        <div id="sleepFields">
+          <label>Дата пробуждения<input type="date" id="date" /></label>
+          <div class="pair">
+            <label
+              >Часы<input
+                id="hours"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="24"
+                placeholder="0"
+            /></label>
+            <label
+              >Минуты<input
+                id="minutes"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="59"
+                placeholder="00"
+            /></label>
+          </div>
+        </div>
+        <p id="error" role="alert"></p>
+        <div class="row">
+          <button id="remove" class="no" type="button">Удалить</button
+          ><button type="submit" class="action">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="./diary.js"></script>
+  </body>
+</html>
