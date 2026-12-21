@@ -116,7 +116,13 @@
         <button id="backDiary" class="waterNav" type="button">‹ Дневник</button>
       </header>
       <section class="waterCard">
-        <p class="waterDate" id="waterDate"></p>
+        <div class="waterDates">
+          <label>Дата<input type="date" id="waterDateInput" required /></label>
+          <div class="row">
+            <button id="waterYesterday" type="button">Вчера</button
+            ><button id="waterToday" type="button">Сегодня</button>
+          </div>
+        </div>
         <div class="glass" aria-hidden="true">
           <div class="liquid" id="liquid"></div>
           <div class="glassScale"></div>
@@ -152,7 +158,7 @@
         <button type="submit">Сохранить</button>
       </form>
       <div class="waterHistory">
-        <h2>Сегодня</h2>
+        <h2 id="waterHistoryTitle">Сегодня</h2>
         <ul id="waterHistory"></ul>
       </div>
       <p role="alert" id="waterError" class="no"></p>

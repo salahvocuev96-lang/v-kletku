@@ -7,6 +7,9 @@ const waterAdd = document.getElementById("waterAdd");
 const waterStorageKey = "v-kletku:water:1";
 const waterElement = (id) => document.getElementById(id);
 
+const waterDateInput = waterElement("waterDateInput");
+let selectedWaterDate = "";
+
 function readWater() {
   try {
     return (
@@ -37,7 +40,22 @@ function updateWater(change) {
 
 function renderWater() {
   const data = readWater();
-  const entries = data.days[localDay()] ?? [];
+  const today = localDay();
+  const day = selectedWaterDate || today;
+  const isToday = day === today;
+  const entries = data.days[day] ?? [];
+  waterDateInput.max = today;
+  waterDateInput.value = day;
+  waterElement("addGlass").hidden = !isToday;
+  waterAdd.hidden = !isToday;
+  waterGoal.hidden = !isToday;
+  waterElement("waterHistoryTitle").textContent = isToday
+    ? "Сегодня"
+    : new Date(day + "T12:00:00").toLocaleDateString("ru", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
   const total = entries.reduce((sum, entry) => sum + entry.volume, 0);
   const fraction = data.goal ? total / data.goal : 0;
   waterElement("liquid").style.setProperty(
@@ -53,10 +71,6 @@ function renderWater() {
         ? "Цель достигнута"
         : "Осталось " + (data.goal - total) + " мл")
     : "Укажите дневную цель, чтобы увидеть прогресс";
-  waterElement("waterDate").textContent = new Date().toLocaleDateString("ru", {
-    day: "numeric",
-    month: "long",
-  });
   if (document.activeElement !== waterGoal.elements.goal)
     waterGoal.elements.goal.value = data.goal ?? "";
   const history = waterElement("waterHistory");
@@ -78,7 +92,8 @@ function renderWater() {
           ({ id }) => id !== entry.id,
         );
       });
-    item.append(summary, remove);
+    item.append(summary);
+    if (isToday) item.append(remove);
     history.append(item);
   }
 }
@@ -111,6 +126,25 @@ waterElement("openWater").onclick = () => {
 };
 waterElement("backDiary").onclick = () => {
   location.hash = "";
+};
+waterDateInput.onchange = () => {
+  if (waterDateInput.validity.valid) selectedWaterDate = waterDateInput.value;
+  renderWater();
+};
+waterElement("waterYesterday").onclick = () => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  selectedWaterDate =
+    yesterday.getFullYear() +
+    "-" +
+    pad(yesterday.getMonth() + 1) +
+    "-" +
+    pad(yesterday.getDate());
+  renderWater();
+};
+waterElement("waterToday").onclick = () => {
+  selectedWaterDate = "";
+  renderWater();
 };
 waterElement("addGlass").onclick = () => addWater(200);
 waterAdd.onsubmit = (event) => {
