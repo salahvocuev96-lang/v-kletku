@@ -71,7 +71,9 @@
         Хранилище недоступно. Записи не сохраняются.
       </div>
       <section aria-label="Таблица за месяц">
-        <div class="gridBox" id="gridBox"><table id="grid"></table></div>
+        <div class="gridBox" id="gridBox">
+          <div class="gridTrack"><table id="grid"></table></div>
+        </div>
         <div class="legend">
           <span
             ><svg class="yes"><use href="#check" /></svg>Готово</span
@@ -81,9 +83,6 @@
             ><svg class="off"><use href="#rest" /></svg>Отдых</span
           >
         </div>
-        <p class="hint" id="hint">
-          Нажмите на клетку для отметки · Листайте дни вбок
-        </p>
         <button class="action" id="add">
           <svg><use href="#plus" /></svg>Добавить задачу
         </button>

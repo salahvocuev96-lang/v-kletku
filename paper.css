@@ -262,12 +262,6 @@ td button svg {
   height: 18px;
   stroke-width: 2.6;
 }
-.hint {
-  font-size: 12px;
-  color: var(--soft);
-  text-align: center;
-  margin: 10px 0 15px;
-}
 .action {
   background: #2954a1;
   color: #fff;
@@ -459,9 +453,6 @@ form .action {
   }
   #today {
     padding: 0 2px;
-  }
-  .hint {
-    font-size: 11px;
   }
   h1 {
     font-size: 27px;
@@ -667,4 +658,12 @@ form .action {
   padding: 0 6px;
   color: var(--pen);
   font-size: 13px;
+}
+
+.gridTrack {
+  width: max-content;
+  padding-inline-end: var(--day-padding, 0px);
+}
+#add {
+  margin-top: 15px;
 }

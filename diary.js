@@ -161,14 +161,27 @@ function renderGrid(move = false) {
   alignDays(move, offset);
   box.scrollTop = move ? 0 : top;
 }
-function alignDays(center = false, offset = $("gridBox").scrollLeft) {
+function alignDays(jumpToDay = false, offset = $("gridBox").scrollLeft) {
   const box = $("gridBox"),
     cells = $("grid").tHead.rows[0].cells;
   const room = box.clientWidth - cells[0].getBoundingClientRect().width;
   const visible = Math.max(1, Math.round(room / 40));
   const width = room / visible;
   box.style.setProperty("--cell", width + "px");
-  box.scrollLeft = center ? Math.max(0, focusDay - visible) * width : offset;
+  const currentMonth = month === today.slice(0, 7);
+  const targetDay = currentMonth ? +today.slice(-2) : focusDay;
+  const followingDays = cells.length - 1 - targetDay;
+  const extraDays = currentMonth ? Math.max(0, visible - 1 - followingDays) : 0;
+  box.style.setProperty("--day-padding", extraDays * width + "px");
+
+  if (!jumpToDay) {
+    box.scrollLeft = offset;
+    return;
+  }
+  const firstDay = currentMonth
+    ? targetDay
+    : Math.max(1, targetDay - visible + 1);
+  box.scrollLeft = cells[firstDay].offsetLeft - cells[1].offsetLeft;
 }
 const fresh = (name) => ({ id: crypto.randomUUID(), name, marks: {} });
 $("closeMark").onclick = () => $("markSheet").close();
