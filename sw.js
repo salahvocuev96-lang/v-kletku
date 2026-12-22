@@ -1,4 +1,4 @@
-const cache = "v-kletku-010";
+const cache = "v-kletku-011";
 const files = [
   "./",
   "./index.html",

@@ -117,7 +117,9 @@ function renderGrid(move = false) {
     if (row) {
       const b = document.createElement("button");
       b.className = "name";
-      if (row.color && taskColors.includes(row.color)) b.style.color = row.color;
+      if (isTaskColor(row.color)) {
+        th.style.backgroundColor = `color-mix(in srgb, ${row.color} 27%, var(--paper))`;
+      }
       b.textContent = row.name;
       b.onclick = () => task(row);
       th.append(b);
@@ -307,14 +309,22 @@ taskGrid.addEventListener("touchcancel", () => {
   stopGridMomentum();
 });
 
-const taskColors = ["", "#a43f44", "#b35c16", "#1b785b", "#2956ad", "#81459c"];
+const customTaskColor = $("customTaskColor");
+const isTaskColor = (color) =>
+  typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color);
 let chosenTaskColor = "";
 function selectTaskColor(color) {
-  chosenTaskColor = taskColors.includes(color) ? color : "";
+  chosenTaskColor = isTaskColor(color) ? color : "";
+  customTaskColor.value = chosenTaskColor || "#1f3763";
   for (const button of $("taskColors").querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button.dataset.color === chosenTaskColor));
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.color === chosenTaskColor),
+    );
   }
 }
+customTaskColor.oninput = () => selectTaskColor(customTaskColor.value);
+customTaskColor.onchange = customTaskColor.oninput;
 $("taskColors").onclick = (event) => {
   const button = event.target.closest("button[data-color]");
   if (button) selectTaskColor(button.dataset.color);
@@ -390,7 +400,8 @@ $("form").onsubmit = (e) => {
     if (row) row.name = name;
     else if (afterIndex >= 0) book.rows.splice(afterIndex + 1, 0, fresh(name));
     else book.rows.push(fresh(name));
-    const savedRow = row || (afterIndex >= 0 ? book.rows[afterIndex + 1] : book.rows.at(-1));
+    const savedRow =
+      row || (afterIndex >= 0 ? book.rows[afterIndex + 1] : book.rows.at(-1));
     savedRow.color = chosenTaskColor;
     book.tasksSaved = true;
     save();

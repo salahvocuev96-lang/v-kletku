@@ -683,3 +683,18 @@ form .action {
 .colorChoices button[data-color="#2956ad"] { --swatch: #2956ad; }
 .colorChoices button[data-color="#81459c"] { --swatch: #81459c; }
 .colorChoices button[aria-pressed="true"] { border-color: white; outline: 2px solid var(--swatch); outline-offset: 1px; }
+
+#customTaskColor {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(#ee5260, #edb13c, #76bc55, #39aeb7, #5c76d7, #b45bb6, #ee5260);
+  cursor: pointer;
+}
+#customTaskColor::-webkit-color-swatch-wrapper { padding: 0; }
+#customTaskColor::-webkit-color-swatch { border: 2px solid white; border-radius: 50%; }
+#customTaskColor::-moz-color-swatch { border: 2px solid white; border-radius: 50%; }
