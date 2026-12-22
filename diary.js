@@ -233,9 +233,11 @@ function continueGridScroll(gesture) {
   function tick(now) {
     const elapsed = Math.min(32, now - lastFrame);
     lastFrame = now;
-    position = Math.max(0, Math.min(max, position + velocity * elapsed));
+    const decay = Math.exp(-elapsed / 180);
+    const distance = velocity * 180 * (1 - decay);
+    position = Math.max(0, Math.min(max, position + distance));
     taskGrid[property] = position;
-    velocity *= Math.exp(-elapsed / 145);
+    velocity *= decay;
     if (Math.abs(velocity) > 0.045 && position > 0 && position < max) {
       scrollFrame = requestAnimationFrame(tick);
     }
