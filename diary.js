@@ -194,6 +194,7 @@ $("today").onclick = () => {
 $("add").onclick = () => task();
 function popup(mode, title, remove) {
   edit = mode;
+  if (mode !== "task") $("insertAfter").hidden = true;
   $("title").textContent = title;
   $("taskFields").hidden = mode !== "task";
   $("sleepFields").hidden = mode !== "sleep";
@@ -203,7 +204,60 @@ function popup(mode, title, remove) {
   $("error").textContent = "";
   $("sheet").showModal();
 }
+const taskGrid = $("gridBox");
+let gridGesture;
+taskGrid.addEventListener(
+  "touchstart",
+  (event) => {
+    const touch = event.touches[0];
+    gridGesture =
+      event.touches.length === 1
+        ? {
+            x: touch.clientX,
+            y: touch.clientY,
+            left: taskGrid.scrollLeft,
+            axis: null,
+          }
+        : null;
+  },
+  { passive: true },
+);
+taskGrid.addEventListener(
+  "touchmove",
+  (event) => {
+    if (!gridGesture || event.touches.length !== 1) return;
+    const dx = event.touches[0].clientX - gridGesture.x;
+    const dy = event.touches[0].clientY - gridGesture.y;
+    if (!gridGesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
+      gridGesture.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? "x" : "y";
+    }
+    if (gridGesture.axis === "x" && event.cancelable) {
+      event.preventDefault();
+      taskGrid.scrollLeft = gridGesture.left - dx;
+    }
+  },
+  { passive: false },
+);
+for (const type of ["touchend", "touchcancel"]) {
+  taskGrid.addEventListener(type, () => {
+    gridGesture = null;
+  });
+}
+
+let insertAfterId;
+$("insertAfter").onclick = () => {
+  insertAfterId = rowId;
+  rowId = undefined;
+  $("name").value = "";
+  $("title").textContent = "Новая задача";
+  $("remove").hidden = true;
+  $("insertAfter").hidden = true;
+  $("error").textContent = "";
+  $("name").focus();
+};
 function task(row) {
+  insertAfterId = undefined;
+  $("insertAfter").hidden = !row;
   rowId = row?.id;
   $("name").value = row?.name || "";
   popup("task", row ? "Изменить задачу" : "Новая задача", !!row);
@@ -254,12 +308,14 @@ $("form").onsubmit = (e) => {
       return;
     }
     const row = book.rows.find((r) => r.id === rowId);
+    const afterIndex = book.rows.findIndex((r) => r.id === insertAfterId);
     if (row) row.name = name;
+    else if (afterIndex >= 0) book.rows.splice(afterIndex + 1, 0, fresh(name));
     else book.rows.push(fresh(name));
     book.tasksSaved = true;
     save();
     renderGrid();
-    if (!row) $("gridBox").scrollTop = $("gridBox").scrollHeight;
+    if (!row && afterIndex < 0) taskGrid.scrollTop = taskGrid.scrollHeight;
   } else {
     const h = $("hours").value,
       m = $("minutes").value,
