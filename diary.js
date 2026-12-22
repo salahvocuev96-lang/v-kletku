@@ -72,6 +72,7 @@ function save() {
   }
 }
 function openMonth(m) {
+  stopGridMomentum();
   month = m;
   book = load(month);
   focusDay =
@@ -206,9 +207,46 @@ function popup(mode, title, remove) {
 }
 const taskGrid = $("gridBox");
 let gridGesture;
+let scrollFrame;
+
+function stopGridMomentum() {
+  cancelAnimationFrame(scrollFrame);
+}
+
+function continueGridScroll(gesture) {
+  if (
+    !gesture?.axis ||
+    performance.now() - gesture.lastMove > 80 ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+
+  const property = gesture.axis === "x" ? "scrollLeft" : "scrollTop";
+  const max =
+    gesture.axis === "x"
+      ? taskGrid.scrollWidth - taskGrid.clientWidth
+      : taskGrid.scrollHeight - taskGrid.clientHeight;
+  let position = taskGrid[property];
+  let velocity = Math.max(-2.2, Math.min(2.2, gesture.velocity));
+  let lastFrame = performance.now();
+
+  function tick(now) {
+    const elapsed = Math.min(32, now - lastFrame);
+    lastFrame = now;
+    position = Math.max(0, Math.min(max, position + velocity * elapsed));
+    taskGrid[property] = position;
+    velocity *= Math.exp(-elapsed / 145);
+    if (Math.abs(velocity) > 0.045 && position > 0 && position < max) {
+      scrollFrame = requestAnimationFrame(tick);
+    }
+  }
+
+  scrollFrame = requestAnimationFrame(tick);
+}
 taskGrid.addEventListener(
   "touchstart",
   (event) => {
+    stopGridMomentum();
     const touch = event.touches[0];
     gridGesture =
       event.touches.length === 1
@@ -218,6 +256,9 @@ taskGrid.addEventListener(
             left: taskGrid.scrollLeft,
             top: taskGrid.scrollTop,
             axis: null,
+            velocity: 0,
+            lastMove: performance.now(),
+            distance: 0,
           }
         : null;
   },
@@ -234,6 +275,16 @@ taskGrid.addEventListener(
     if (!gridGesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
       gridGesture.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? "x" : "y";
     }
+    if (!gridGesture.axis) return;
+    const distance = gridGesture.axis === "x" ? -dx : -dy;
+    const now = performance.now();
+    const elapsed = Math.max(8, now - gridGesture.lastMove);
+    const speed = (distance - gridGesture.distance) / elapsed;
+    gridGesture.velocity =
+      elapsed > 80 ? speed : 0.35 * gridGesture.velocity + 0.65 * speed;
+    gridGesture.distance = distance;
+    gridGesture.lastMove = now;
+
     if (gridGesture.axis === "x") {
       taskGrid.scrollLeft = gridGesture.left - dx;
     } else if (gridGesture.axis === "y") {
@@ -242,11 +293,14 @@ taskGrid.addEventListener(
   },
   { passive: false },
 );
-for (const type of ["touchend", "touchcancel"]) {
-  taskGrid.addEventListener(type, () => {
-    gridGesture = null;
-  });
-}
+taskGrid.addEventListener("touchend", () => {
+  continueGridScroll(gridGesture);
+  gridGesture = null;
+});
+taskGrid.addEventListener("touchcancel", () => {
+  gridGesture = null;
+  stopGridMomentum();
+});
 
 let insertAfterId;
 $("insertAfter").onclick = () => {
