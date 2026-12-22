@@ -45,9 +45,10 @@ function load(m) {
     for (const key of earlierMonths) {
       const previous = JSON.parse(localStorage.getItem(key));
       if (previous?.rows.length || previous?.tasksSaved) {
-        current.rows = previous.rows.map(({ id, name }) => ({
+        current.rows = previous.rows.map(({ id, name, color }) => ({
           id,
           name,
+          color,
           marks: {},
         }));
         break;
@@ -116,6 +117,7 @@ function renderGrid(move = false) {
     if (row) {
       const b = document.createElement("button");
       b.className = "name";
+      if (row.color && taskColors.includes(row.color)) b.style.color = row.color;
       b.textContent = row.name;
       b.onclick = () => task(row);
       th.append(b);
@@ -195,6 +197,7 @@ $("today").onclick = () => {
 $("add").onclick = () => task();
 function popup(mode, title, remove) {
   edit = mode;
+  $("taskColors").hidden = mode !== "task";
   if (mode !== "task") $("insertAfter").hidden = true;
   $("title").textContent = title;
   $("taskFields").hidden = mode !== "task";
@@ -304,10 +307,24 @@ taskGrid.addEventListener("touchcancel", () => {
   stopGridMomentum();
 });
 
+const taskColors = ["", "#a43f44", "#b35c16", "#1b785b", "#2956ad", "#81459c"];
+let chosenTaskColor = "";
+function selectTaskColor(color) {
+  chosenTaskColor = taskColors.includes(color) ? color : "";
+  for (const button of $("taskColors").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.color === chosenTaskColor));
+  }
+}
+$("taskColors").onclick = (event) => {
+  const button = event.target.closest("button[data-color]");
+  if (button) selectTaskColor(button.dataset.color);
+};
+
 let insertAfterId;
 $("insertAfter").onclick = () => {
   insertAfterId = rowId;
   rowId = undefined;
+  selectTaskColor("");
   $("name").value = "";
   $("title").textContent = "Новая задача";
   $("remove").hidden = true;
@@ -316,6 +333,7 @@ $("insertAfter").onclick = () => {
   $("name").focus();
 };
 function task(row) {
+  selectTaskColor(row?.color || "");
   insertAfterId = undefined;
   $("insertAfter").hidden = !row;
   rowId = row?.id;
@@ -372,6 +390,8 @@ $("form").onsubmit = (e) => {
     if (row) row.name = name;
     else if (afterIndex >= 0) book.rows.splice(afterIndex + 1, 0, fresh(name));
     else book.rows.push(fresh(name));
+    const savedRow = row || (afterIndex >= 0 ? book.rows[afterIndex + 1] : book.rows.at(-1));
+    savedRow.color = chosenTaskColor;
     book.tasksSaved = true;
     save();
     renderGrid();

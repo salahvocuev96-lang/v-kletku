@@ -672,3 +672,14 @@ form .action {
 #insertAfter {
   margin-top: 12px;
 }
+
+.taskColors { margin-top: 16px; color: var(--soft); font-size: 13px; }
+.colorChoices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.colorChoices button { width: 42px; height: 42px; min-height: 42px; border: 2px solid transparent; border-radius: 50%; background: var(--swatch); }
+.colorChoices button[data-color=""] { --swatch: #1f3763; }
+.colorChoices button[data-color="#a43f44"] { --swatch: #a43f44; }
+.colorChoices button[data-color="#b35c16"] { --swatch: #b35c16; }
+.colorChoices button[data-color="#1b785b"] { --swatch: #1b785b; }
+.colorChoices button[data-color="#2956ad"] { --swatch: #2956ad; }
+.colorChoices button[data-color="#81459c"] { --swatch: #81459c; }
+.colorChoices button[aria-pressed="true"] { border-color: white; outline: 2px solid var(--swatch); outline-offset: 1px; }
