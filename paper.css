@@ -142,7 +142,7 @@ nav svg {
   position: relative;
   overflow: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pinch-zoom;
   border: 1.4px solid #8494ac;
   border-radius: 9px;
   max-height: 53dvh;

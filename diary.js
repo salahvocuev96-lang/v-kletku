@@ -216,6 +216,7 @@ taskGrid.addEventListener(
             x: touch.clientX,
             y: touch.clientY,
             left: taskGrid.scrollLeft,
+            top: taskGrid.scrollTop,
             axis: null,
           }
         : null;
@@ -225,15 +226,18 @@ taskGrid.addEventListener(
 taskGrid.addEventListener(
   "touchmove",
   (event) => {
-    if (!gridGesture || event.touches.length !== 1) return;
+    if (!gridGesture || event.touches.length !== 1 || !event.cancelable) return;
+    // Cancel native panning before it can move either axis.
+    event.preventDefault();
     const dx = event.touches[0].clientX - gridGesture.x;
     const dy = event.touches[0].clientY - gridGesture.y;
     if (!gridGesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
       gridGesture.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? "x" : "y";
     }
-    if (gridGesture.axis === "x" && event.cancelable) {
-      event.preventDefault();
+    if (gridGesture.axis === "x") {
       taskGrid.scrollLeft = gridGesture.left - dx;
+    } else if (gridGesture.axis === "y") {
+      taskGrid.scrollTop = gridGesture.top - dy;
     }
   },
   { passive: false },
